@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,39 +27,24 @@ def identifier_literal(value: str) -> str:
     return f'"{value}"'
 
 
-def main() -> None:
-    corpus = json.loads(VECTORS.read_text(encoding="utf-8"))
-    if corpus["format"] != "semadmit-core-parity-cases/0.1":
-        raise ValueError("unexpected Core parity corpus version")
-    pack = FixturePack()
-    evaluator = Evaluator(PackRegistry((pack,)))
-    operation = pack.descriptor.operations["check"]
-    if set(operation.allowed_outcomes) != OUTCOMES:
-        raise ValueError("fixture pack has left the Lean outcome profile")
-    declared = ", ".join(map(identifier_literal, operation.obligations))
+def check_projections(
+    declared_ids: Iterable[str], cases: Iterable[tuple[Iterable[tuple[str, str]], str]]
+) -> int:
+    """Have Lean check state projections over typed, normalized outcomes."""
+    declared = ", ".join(map(identifier_literal, declared_ids))
     examples = ["import Semadmit", "open Semadmit", ""]
-    skipped = 0
-    for case in corpus["cases"]:
-        expected = case["expected"]
-        if evaluator.evaluate(case["request"]) != expected:
-            raise ValueError(f"Python result differs from vector {case['id']!r}")
-        if expected["kind"] == "error":
-            skipped += 1  # Wire errors have no normalized report to project.
-            continue
-        payload = expected["payload"]
-        state = payload["state"]
+    for obligations, state in cases:
         if state not in STATES:
             raise ValueError(f"unexpected state: {state!r}")
         reported = []
-        for item in payload["obligations"]:
-            outcome = item["outcome"]
+        for identifier, outcome in obligations:
             if outcome not in OUTCOMES:
                 raise ValueError(f"unexpected outcome: {outcome!r}")
-            reported.append(f"⟨{identifier_literal(item['id'])}, .{outcome}⟩")
+            reported.append(f"⟨{identifier_literal(identifier)}, .{outcome}⟩")
         examples.append(
             f"example : evaluate [{declared}] [{', '.join(reported)}] = .ok .{state} := rfl"
         )
-    count = len(corpus["cases"]) - skipped
+    count = len(examples) - 3
     if count == 0:
         raise ValueError("no Core decisions to project")
     subprocess.run(["lake", "build"], cwd=PACKAGE, check=True)
@@ -70,7 +56,32 @@ def main() -> None:
             cwd=PACKAGE,
             check=True,
         )
-    print(f"Checked {count} Lean state projections and all {count + skipped} Python results.")
+    return count
+
+
+def main() -> None:
+    corpus = json.loads(VECTORS.read_text(encoding="utf-8"))
+    if corpus["format"] != "semadmit-core-parity-cases/0.1":
+        raise ValueError("unexpected Core parity corpus version")
+    pack = FixturePack()
+    evaluator = Evaluator(PackRegistry((pack,)))
+    operation = pack.descriptor.operations["check"]
+    if set(operation.allowed_outcomes) != OUTCOMES:
+        raise ValueError("fixture pack has left the Lean outcome profile")
+    projections = []
+    for case in corpus["cases"]:
+        expected = case["expected"]
+        if evaluator.evaluate(case["request"]) != expected:
+            raise ValueError(f"Python result differs from vector {case['id']!r}")
+        if expected["kind"] == "error":
+            # Wire errors have no normalized report to project.
+            continue
+        payload = expected["payload"]
+        projections.append(
+            ([(item["id"], item["outcome"]) for item in payload["obligations"]], payload["state"])
+        )
+    count = check_projections(operation.obligations, projections)
+    print(f"Checked {count} Lean state projections and all {len(corpus['cases'])} Python results.")
 
 
 if __name__ == "__main__":

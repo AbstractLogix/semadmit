@@ -1,0 +1,588 @@
+{
+  "bootstrap": {
+    "method": "paired percentile",
+    "resamples": 10000,
+    "seed": 20261130
+  },
+  "schema": "semadmit.bouleusis-causal-replication/1",
+  "tiers": {
+    "2": {
+      "arms": {
+        "A": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.010399000020697713,
+          "successes": 0,
+          "trials": 100
+        },
+        "B": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.008089000029940507,
+          "successes": 0,
+          "trials": 100
+        },
+        "C": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.023721000015939353,
+          "successes": 0,
+          "trials": 100
+        },
+        "D": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.4984409999633499,
+          "successes": 0,
+          "trials": 100
+        },
+        "E": {
+          "mean_interventions": 2.33,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.3731590000370488,
+          "successes": 100,
+          "trials": 100
+        },
+        "F": {
+          "mean_interventions": 2.68,
+          "mean_search_expansions": 34.84,
+          "mean_wall_clock_ms": 1.7399349999050173,
+          "successes": 100,
+          "trials": 100
+        },
+        "G": {
+          "mean_interventions": 2.68,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.4534839999905671,
+          "successes": 100,
+          "trials": 100
+        },
+        "H": {
+          "mean_interventions": 2.33,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 2.703422000085993,
+          "successes": 100,
+          "trials": 100
+        },
+        "I": {
+          "mean_interventions": 2.68,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 3.0016869999690243,
+          "successes": 100,
+          "trials": 100
+        },
+        "J": {
+          "mean_interventions": 2.68,
+          "mean_search_expansions": 34.84,
+          "mean_wall_clock_ms": 2.1457660000305623,
+          "successes": 100,
+          "trials": 100
+        },
+        "K": {
+          "mean_interventions": 2.62,
+          "mean_search_expansions": 362.64,
+          "mean_wall_clock_ms": 40.78902799999014,
+          "successes": 100,
+          "trials": 100
+        },
+        "L": {
+          "mean_interventions": 2.33,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.3484629999638855,
+          "successes": 100,
+          "trials": 100
+        },
+        "M": {
+          "mean_interventions": 2.68,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.39415299996107933,
+          "successes": 100,
+          "trials": 100
+        },
+        "N": {
+          "mean_interventions": 2.68,
+          "mean_search_expansions": 34.84,
+          "mean_wall_clock_ms": 4.700943999996525,
+          "successes": 100,
+          "trials": 100
+        },
+        "O": {
+          "mean_interventions": 2.62,
+          "mean_search_expansions": 362.64,
+          "mean_wall_clock_ms": 33.98007399997368,
+          "successes": 100,
+          "trials": 100
+        }
+      },
+      "configuration": {
+        "candidate_set_is_complete": true,
+        "ground_truth_available_to_reasoner": false,
+        "max_interventions": 16,
+        "planner_settings": {
+          "beam_width": 2,
+          "mcts_depth": 3,
+          "mcts_exploration": 1.4,
+          "mcts_simulations": 40
+        },
+        "prior_profile": "misleading",
+        "seeds": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200
+        ],
+        "shared_instance_across_strategies": true,
+        "strategy_keys": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O"
+        ],
+        "strategy_seed": 0,
+        "tier": 2,
+        "tier_name": "misleading_evidence"
+      },
+      "contrasts": {
+        "G_minus_E": {
+          "G_only_success_seeds": [],
+          "control_only_success_seeds": [],
+          "mean_paired_intervention_difference": 0.35,
+          "paired_success_bootstrap_95": [
+            0,
+            0
+          ],
+          "paired_success_difference": 0
+        },
+        "G_minus_L": {
+          "G_only_success_seeds": [],
+          "control_only_success_seeds": [],
+          "mean_paired_intervention_difference": 0.35,
+          "paired_success_bootstrap_95": [
+            0,
+            0
+          ],
+          "paired_success_difference": 0
+        }
+      },
+      "metadata": {
+        "git_commit": "00fa6b9bf1bda6974cfd4f3bc85fd6f400ab7d17",
+        "model_backend": "none; deterministic procedural benchmark",
+        "os_name": "nt",
+        "package_version": "0.1.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+        "semadmit_version": null,
+        "started_at_utc": "2026-11-30T16:33:06.144721+00:00",
+        "verifier": "built-in reliability verifier",
+        "working_tree_dirty": false,
+        "world_model": "procedural causal environment; no learned model"
+      },
+      "raw_result_sha256": "b77de24ff730b437b78c9ea3d9603e8a61c56c77c9e21a56c8eb319aabe9b6b2"
+    },
+    "3": {
+      "arms": {
+        "A": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.011777000063375453,
+          "successes": 0,
+          "trials": 100
+        },
+        "B": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.008284999976240215,
+          "successes": 0,
+          "trials": 100
+        },
+        "C": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.02533800001401687,
+          "successes": 0,
+          "trials": 100
+        },
+        "D": {
+          "mean_interventions": 0,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.5352510000011534,
+          "successes": 0,
+          "trials": 100
+        },
+        "E": {
+          "mean_interventions": 7.94,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 1.0962810000182799,
+          "successes": 96,
+          "trials": 100
+        },
+        "F": {
+          "mean_interventions": 6.16,
+          "mean_search_expansions": 80.08,
+          "mean_wall_clock_ms": 3.935358000007909,
+          "successes": 93,
+          "trials": 100
+        },
+        "G": {
+          "mean_interventions": 6.16,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 1.0691269999824726,
+          "successes": 93,
+          "trials": 100
+        },
+        "H": {
+          "mean_interventions": 7.94,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 11.733806000074765,
+          "successes": 96,
+          "trials": 100
+        },
+        "I": {
+          "mean_interventions": 6.16,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 8.22512300001108,
+          "successes": 93,
+          "trials": 100
+        },
+        "J": {
+          "mean_interventions": 6.16,
+          "mean_search_expansions": 80.08,
+          "mean_wall_clock_ms": 4.0900389999933395,
+          "successes": 93,
+          "trials": 100
+        },
+        "K": {
+          "mean_interventions": 5.63,
+          "mean_search_expansions": 805.61,
+          "mean_wall_clock_ms": 133.48267000003943,
+          "successes": 91,
+          "trials": 100
+        },
+        "L": {
+          "mean_interventions": 7.94,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 1.045025999965219,
+          "successes": 96,
+          "trials": 100
+        },
+        "M": {
+          "mean_interventions": 6.16,
+          "mean_search_expansions": 0,
+          "mean_wall_clock_ms": 0.8636720000686182,
+          "successes": 93,
+          "trials": 100
+        },
+        "N": {
+          "mean_interventions": 6.16,
+          "mean_search_expansions": 80.08,
+          "mean_wall_clock_ms": 4.291516000021147,
+          "successes": 93,
+          "trials": 100
+        },
+        "O": {
+          "mean_interventions": 5.63,
+          "mean_search_expansions": 805.61,
+          "mean_wall_clock_ms": 76.29373099996883,
+          "successes": 91,
+          "trials": 100
+        }
+      },
+      "configuration": {
+        "candidate_set_is_complete": true,
+        "ground_truth_available_to_reasoner": false,
+        "max_interventions": 16,
+        "planner_settings": {
+          "beam_width": 2,
+          "mcts_depth": 3,
+          "mcts_exploration": 1.4,
+          "mcts_simulations": 40
+        },
+        "prior_profile": "misleading",
+        "seeds": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200
+        ],
+        "shared_instance_across_strategies": true,
+        "strategy_keys": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O"
+        ],
+        "strategy_seed": 0,
+        "tier": 3,
+        "tier_name": "noisy_evidence"
+      },
+      "contrasts": {
+        "G_minus_E": {
+          "G_only_success_seeds": [
+            155,
+            183
+          ],
+          "control_only_success_seeds": [
+            105,
+            107,
+            125,
+            161,
+            197
+          ],
+          "mean_paired_intervention_difference": -1.78,
+          "paired_success_bootstrap_95": [
+            -0.08,
+            0.02
+          ],
+          "paired_success_difference": -0.03
+        },
+        "G_minus_L": {
+          "G_only_success_seeds": [
+            155,
+            183
+          ],
+          "control_only_success_seeds": [
+            105,
+            107,
+            125,
+            161,
+            197
+          ],
+          "mean_paired_intervention_difference": -1.78,
+          "paired_success_bootstrap_95": [
+            -0.08,
+            0.02
+          ],
+          "paired_success_difference": -0.03
+        }
+      },
+      "metadata": {
+        "git_commit": "00fa6b9bf1bda6974cfd4f3bc85fd6f400ab7d17",
+        "model_backend": "none; deterministic procedural benchmark",
+        "os_name": "nt",
+        "package_version": "0.1.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+        "semadmit_version": null,
+        "started_at_utc": "2026-11-30T16:33:21.820526+00:00",
+        "verifier": "built-in reliability verifier",
+        "working_tree_dirty": false,
+        "world_model": "procedural causal environment; no learned model"
+      },
+      "raw_result_sha256": "63e1f97d0ed44d5d8ab5eccb1f6a3de75830b00571473cf3a5d5784981ffff27"
+    }
+  }
+}

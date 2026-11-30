@@ -109,32 +109,12 @@ serialization, digest identity, binding, stale-result prevention, and
 ledger retraction are separate proof obligations. A malformed request is
 a Core error before the model runs.
 
-## Next experiment
+## Executed experiments
 
-Use Isoprax's existing `pool_predictions` cases and its descriptive-pooling
-rules. Keep the policy and score samples fixed within each eligible and
-ineligible pair where possible. Vary the outcome definition or observation
-process and record what each version permits. Include genuinely eligible
-pooling, known incompatibility, missing calibration, and known
-incompatibility plus missing calibration. Extend coverage to stale policy
-and substituted sample or evidence only when the consumer binding rule is
-explicit. Keep overlap cases within Isoprax's existing operation semantics.
-
-| Paired condition | Question |
-| --- | --- |
-| Calibration-only | How often does comparing well-calibrated scores permit an invalid use? |
-| Existing full deterministic Python rules | How much of the effect comes from enforcing the semantic contract? |
-| Same rules with Lean model and differential checks | Which deliberate policy mutations are caught and what does verification cost? Expect equal decisions on conforming inputs. |
-| Same rules with evidence-guided Bouleusis | When a real choice exists, does acquiring the right missing evidence improve utility per unit cost compared with a fixed policy? |
-
-Register operation-level labels and failure costs before running the held-out
-set. Keep a positive control so that an always-abstain system cannot appear
-safe by rejecting every case. Record incorrect acceptance, incorrect
-rejection, abstention, conditional accuracy, regime-specific regret,
-evidence cost, latency, and replay differences. Pair seeds and report
-uncertainty against independent generator or human labels. Select sample
-sizes after a separate pilot, and freeze the held-out cases and budget
-before evaluation. Add a provenance/retraction ablation only when a previous
-authorization can be invalidated by an observable change. External
-budgeted-causal benchmarks are the next candidate once this bounded example
-has a reproducible mismatch or advantage to test.
+The [experiment report](BENCHMARK_RESULTS.md) records the paired pooling
+challenge, a normalization difference between the reference contracts,
+and a causal-planning replication on fresh seeds. Resolve the
+normalization contract and run exact Haskell vectors before linking the
+pooling path to a runtime consumer. An independently labeled
+measurement task is needed to estimate the effect outside the synthetic
+challenge.

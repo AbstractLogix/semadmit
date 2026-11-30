@@ -1,0 +1,57 @@
+{
+  "binding_probes": {
+    "definition": "right calibration evidence targets different definition content",
+    "policy": "left and right calibration policies must match",
+    "sample": "right pooled samples do not match calibration evidence",
+    "unchanged": "admissible"
+  },
+  "case_jsonl_sha256": "a39ade04d3ec0377acce4118054f4514cda0b55e31bd5c4908bad62e40d349f0",
+  "cases": 512,
+  "denominators": {
+    "admissible": 64,
+    "inadmissible": 384,
+    "indeterminate": 64,
+    "primary_known_incompatibility": 256
+  },
+  "lean_checks": {
+    "experiment": 512,
+    "normative": 23
+  },
+  "methods": {
+    "calibration_only": {
+      "abstentions": 128,
+      "exact_matches": 192,
+      "false_permissions": 256,
+      "false_refusals": 0,
+      "primary_false_permissions": 256
+    },
+    "full_gate": {
+      "abstentions": 64,
+      "exact_matches": 512,
+      "false_permissions": 0,
+      "false_refusals": 0,
+      "primary_false_permissions": 0
+    }
+  },
+  "policy": {
+    "max_ece": 0.05,
+    "min_events": 128,
+    "n_bins": 4
+  },
+  "profile_probes": {
+    "inadmissible-non-ascii-event-case-difference": {
+      "isoprax_python": "authorized",
+      "semadmit_fixture": "inadmissible"
+    },
+    "indeterminate-definition-unknown": {
+      "isoprax_python": "withheld",
+      "reason": "window/threshold mismatch may be re-derived from retained observations",
+      "semadmit_fixture": "indeterminate"
+    }
+  },
+  "schema": "semadmit.paired-pooling-experiment/1",
+  "seed_range_inclusive": [
+    1001,
+    1064
+  ]
+}
