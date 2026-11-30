@@ -15,3 +15,14 @@ See the [feature specification](001-semantic-oracle-v0-1/spec.md), [plan](001-se
 This feature adds a finite-domain claim verifier through the Python pack API. It preserves separate verification and admission statuses and keeps the approved Core v0.1 envelope unchanged. It uses the existing Isoprax pooling rule as its commensurability example.
 
 See the [feature specification](002-structured-claim-admission/spec.md), [plan](002-structured-claim-admission/plan.md), [task list](002-structured-claim-admission/tasks.md), and [quickstart](002-structured-claim-admission/quickstart.md).
+
+## 003 — Pooling definition compatibility
+
+This feature checks the maintained definition comparison against the approved
+fixtures and an independent bounded model. It supports the integration goal
+of verifying the exact definitions, policy, and samples before a consumer
+records a pooled result.
+
+See the [specification](003-pooling-definition-compatibility/spec.md),
+[plan](003-pooling-definition-compatibility/plan.md), and
+[quickstart](003-pooling-definition-compatibility/quickstart.md).

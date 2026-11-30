@@ -25,7 +25,6 @@ import Data.Aeson.KeyMap qualified as KeyMap
 import Data.List (sortOn)
 import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
-import Data.Set qualified as Set
 import Data.Text (Text)
 import Data.Text qualified as Text
 import Pack.Isoprax.Calibration
@@ -35,21 +34,22 @@ import Pack.Isoprax.Calibration
   , calibrateSample
   , mkCalibrationPolicy
   )
+import Pack.Isoprax.DefinitionCompatibility
+  ( Compatibility (..)
+  , DefinitionComparison (..)
+  , DefinitionMismatch (..)
+  , UnknownField (..)
+  , compareDefinitionPair
+  , comparisonStatus
+  )
 import Pack.Isoprax.Types
-  ( DefinitionSemanticKey (..)
-  , DefinitionWindow (..)
-  , IsopraxSubject (..)
+  ( IsopraxSubject (..)
   , IsopraxSubjects (..)
-  , OutcomeDefinition (..)
+  , OutcomeDefinition
   , PredictionSample
-  , SemanticThresholdValue (..)
-  , Threshold (..)
-  , ThresholdSemanticKey (..)
-  , ThresholdValue (..)
   , componentPayloads
   , decimalValue
   , decodeIsopraxSubjects
-  , definitionSemanticKey
   , normalizeIsopraxSubjectProjections
   , parseCanonicalDecimal
   )
@@ -200,84 +200,36 @@ evaluate _ identities input = PackResult components obligations diagnostics
     components = either (const []) id (componentPayloads identities subjects)
 
 compareDefinitions :: OutcomeDefinition -> OutcomeDefinition -> (Outcome, [Diagnostic])
-compareDefinitions left right = (outcome, mismatchDiagnostics <> unknownDiagnostics)
+compareDefinitions left right =
+  (outcome, mismatchDiagnostics <> unknownDiagnostics)
   where
-    leftKey = definitionSemanticKey left
-    rightKey = definitionSemanticKey right
-    mismatchDiagnostics =
-      [ Diagnostic "definition.compatibility" "/subjects/right/definition/event" "definition.event_mismatch"
-      | semanticEvent leftKey /= semanticEvent rightKey
-      ]
-        <> [ Diagnostic "definition.compatibility" "/subjects/right/definition/observation_process" "definition.observation_process_mismatch"
-           | (semanticProcessKind leftKey, semanticProcessParameters leftKey, semanticProcessRaw leftKey)
-               /= (semanticProcessKind rightKey, semanticProcessParameters rightKey, semanticProcessRaw rightKey)
-           ]
-        <> [ Diagnostic "definition.compatibility" "/subjects/right/definition/window" "definition.window_mismatch"
-           | semanticWindowUnit leftKey /= semanticWindowUnit rightKey
-               || semanticWindowAnchor leftKey /= semanticWindowAnchor rightKey
-               || knownDurationMismatch (semanticWindowDuration leftKey) (semanticWindowDuration rightKey)
-           ]
-        <> [ Diagnostic "definition.compatibility" "/subjects/right/definition/thresholds" "definition.thresholds_mismatch"
-           | knownThresholdMismatch (semanticThresholds leftKey) (semanticThresholds rightKey)
-           ]
-    unknownDiagnostics = unknownDefinitionDiagnostics "left" left <> unknownDefinitionDiagnostics "right" right
-    outcome
-      | not (null mismatchDiagnostics) = Fail
-      | not (null unknownDiagnostics) = Missing
-      | otherwise = Pass
+    comparison = compareDefinitionPair left right
+    outcome = case comparisonStatus comparison of
+      Compatible -> Pass
+      Incompatible -> Fail
+      Incomplete -> Missing
+    mismatchDiagnostics = map mismatchDiagnostic (knownMismatches comparison)
+    unknownDiagnostics =
+      map (unknownDiagnostic "left") (leftUnknowns comparison)
+        <> map (unknownDiagnostic "right") (rightUnknowns comparison)
 
-knownDurationMismatch :: Maybe Rational -> Maybe Rational -> Bool
-knownDurationMismatch (Just left) (Just right) = left /= right
-knownDurationMismatch _ _ = False
-
-unknownDefinitionDiagnostics :: Text -> OutcomeDefinition -> [Diagnostic]
-unknownDefinitionDiagnostics role definition = durationUnknown <> thresholdUnknown
+mismatchDiagnostic :: DefinitionMismatch -> Diagnostic
+mismatchDiagnostic mismatch =
+  Diagnostic "definition.compatibility" ("/subjects/right/definition/" <> fieldName) code
   where
-    base = "/subjects/" <> role <> "/definition"
-    durationUnknown = case definitionWindowDuration (definitionWindow definition) of
-      Nothing -> [Diagnostic "definition.compatibility" (base <> "/window/duration") "definition.unknown"]
-      Just _ -> []
-    thresholdUnknown =
-      [ Diagnostic "definition.compatibility" (base <> "/thresholds/" <> Text.pack (show index) <> "/value") "definition.unknown"
-      | (index, threshold) <- zip [0 :: Int ..] (definitionThresholds definition)
-      , thresholdValue threshold == UnknownThresholdValue
-      ]
+    (fieldName, code) = case mismatch of
+      EventMismatch -> ("event", "definition.event_mismatch")
+      ProcessMismatch -> ("observation_process", "definition.observation_process_mismatch")
+      WindowMismatch -> ("window", "definition.window_mismatch")
+      ThresholdsMismatch -> ("thresholds", "definition.thresholds_mismatch")
 
-type ThresholdBase = (Text, Text, Maybe Rational, Text)
-
-knownThresholdMismatch :: [ThresholdSemanticKey] -> [ThresholdSemanticKey] -> Bool
-knownThresholdMismatch left right = any mismatch (Set.toList allBases)
+unknownDiagnostic :: Text -> UnknownField -> Diagnostic
+unknownDiagnostic role field =
+  Diagnostic "definition.compatibility" ("/subjects/" <> role <> "/definition" <> suffix) "definition.unknown"
   where
-    leftGroups = groupThresholds left
-    rightGroups = groupThresholds right
-    allBases = Set.union (Map.keysSet leftGroups) (Map.keysSet rightGroups)
-    mismatch base =
-      let leftValues = Map.findWithDefault [] base leftGroups
-          rightValues = Map.findWithDefault [] base rightGroups
-          leftKnown = valueCounts leftValues
-          rightKnown = valueCounts rightValues
-          allKnownValues = Set.union (Map.keysSet leftKnown) (Map.keysSet rightKnown)
-          leftUnknown = length (filter (== SemanticUnknown) leftValues)
-          rightUnknown = length (filter (== SemanticUnknown) rightValues)
-          requiredLeft = sum [max 0 (count rightKnown value - count leftKnown value) | value <- Set.toList allKnownValues]
-          requiredRight = sum [max 0 (count leftKnown value - count rightKnown value) | value <- Set.toList allKnownValues]
-       in length leftValues /= length rightValues || requiredLeft > leftUnknown || requiredRight > rightUnknown
-    count counts value = Map.findWithDefault 0 value counts
-
-groupThresholds :: [ThresholdSemanticKey] -> Map ThresholdBase [SemanticThresholdValue]
-groupThresholds = Map.fromListWith (<>) . map toGroup
-  where
-    toGroup threshold =
-      ( ( semanticThresholdMetric threshold
-        , semanticThresholdOperator threshold
-        , semanticThresholdSustain threshold
-        , semanticThresholdSustainUnit threshold
-        )
-      , [semanticThresholdValue threshold]
-      )
-
-valueCounts :: [SemanticThresholdValue] -> Map SemanticThresholdValue Int
-valueCounts = Map.fromListWith (+) . map (\value -> (value, 1)) . filter (/= SemanticUnknown)
+    suffix = case field of
+      UnknownDuration -> "/window/duration"
+      UnknownThreshold index -> "/thresholds/" <> Text.pack (show index) <> "/value"
 
 calibrationOutcome :: Text -> CalibrationPolicy -> Maybe PredictionSample -> (Outcome, [Diagnostic])
 calibrationOutcome role _ Nothing =

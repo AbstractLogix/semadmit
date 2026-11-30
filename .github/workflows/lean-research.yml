@@ -38,6 +38,10 @@ jobs:
         env:
           PYTHONPATH: clients/python
         run: python3 -m assurance.check_isoprax_normalization --haskell
+      - name: Compare Isoprax definition compatibility
+        env:
+          PYTHONPATH: clients/python
+        run: python3 -m assurance.check_isoprax_definitions
       - name: Check examples and axiom dependencies
         working-directory: formal/lean
         run: lake env lean -DwarningAsError=true Checks.lean

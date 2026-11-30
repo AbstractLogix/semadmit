@@ -133,7 +133,14 @@ The new differential check is wired into the Lean research workflow.
 This session ran it locally. The pinned full Haskell pack suite still
 requires a host where Cabal starts.
 
-Next, check the complete definition compatibility decision, including
-unknown windows and repeated thresholds, against the live pack before
-connecting a runtime consumer. Use an independently labeled measurement
-task to estimate the effect outside the synthetic challenge.
+The [definition compatibility milestone](../../specs/003-pooling-definition-compatibility/converge.md)
+checked the complete typed definition comparison. The maintained Haskell
+comparator and Lean agreed on 23 normative decision fixtures and 1,228
+bounded cases. The checks caught a missing-first decision and a missed
+incompatibility caused by ignoring threshold multiplicity.
+
+The next integration gate runs the complete pack over its versioned requests
+and checks result recomputation against exact request snapshots. Then the
+Bouleusis consumer can run eligible, incompatible, missing-evidence, and
+stale-authorization cases. Use an independently labeled measurement task to
+estimate the effect outside the synthetic challenge.

@@ -58,6 +58,20 @@ Haskell comparison invokes the same small text module used by the
 In a disposable copy of the Lean module, mapping U+00C4 to U+00E4 in
 the lowercase function caused the preservation proof to fail.
 
+## Isoprax definition compatibility
+
+`Semadmit.IsopraxDefinition` checks events, observation processes, windows,
+and thresholds. The reference searches for a one-to-one pairing of thresholds
+with the same normalized group fields. The Haskell comparator uses group
+counts for the production check. The models keep known differences and unknown
+fields visible. Lean proves that a successful pairing preserves row count and
+that a known event mismatch forces failure.
+
+The bounded check compares the output with the maintained Haskell definition
+comparator and the adopted fixture expectations. The bridge uses exact
+integer units for decimals. The [feature quickstart](../../specs/003-pooling-definition-compatibility/quickstart.md)
+documents the scope and commands.
+
 ## Reproduce
 
 Use Elan with the package's Lean 4.19.0 toolchain or put that exact release's
@@ -82,6 +96,7 @@ From the repository root with CPython 3.13:
 ```sh
 PYTHONPATH=clients/python python3 -m assurance.check_lean_projection
 PYTHONPATH=clients/python python3 -m assurance.check_isoprax_normalization --haskell
+PYTHONPATH=clients/python python3 -m assurance.check_isoprax_definitions
 cabal test --offline identity-vectors vertical-slice
 ```
 

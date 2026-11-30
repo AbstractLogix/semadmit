@@ -57,3 +57,11 @@ example : evaluate [] [] = .error .invalidObligationSet := rfl
 /-- info: 'Semadmit.IsopraxText.different_nonAscii_events' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs in
 #print axioms IsopraxText.different_nonAscii_events
+
+/-- info: 'Semadmit.IsopraxDefinition.pairing_preserves_row_count' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms IsopraxDefinition.pairing_preserves_row_count
+
+/-- info: 'Semadmit.IsopraxDefinition.event_mismatch_fails' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs in
+#print axioms IsopraxDefinition.event_mismatch_fails
