@@ -113,8 +113,27 @@ a Core error before the model runs.
 
 The [experiment report](BENCHMARK_RESULTS.md) records the paired pooling
 challenge, a normalization difference between the reference contracts,
-and a causal-planning replication on fresh seeds. Resolve the
-normalization contract and run exact Haskell vectors before linking the
-pooling path to a runtime consumer. An independently labeled
-measurement task is needed to estimate the effect outside the synthetic
-challenge.
+and a causal-planning replication on fresh seeds.
+
+## Integration goal
+
+In one end-to-end pooling task, bind the outcome definitions, calibration
+policy, and exact samples to a Semadmit request. Verify that decision before
+Bouleusis records a pooled result. Keep a positive control and exercise
+incompatible definitions, missing observations, and stale authorization.
+
+The first milestone uses the existing Semadmit `normalized-key/0.1`
+contract. Lean proves that comparison cannot erase or change non-ASCII text
+and checks 23 event decisions from the existing pooling fixtures. Lean
+4.19.0 and the production Haskell text module, run directly using GHC
+9.8.2, agreed with the test reference on 418 strings. The comparison includes
+every ASCII value and probes Unicode case, whitespace, and combining marks.
+The [Lean package](../../formal/lean/README.md) has the reproduction command.
+The new differential check is wired into the Lean research workflow.
+This session ran it locally. The pinned full Haskell pack suite still
+requires a host where Cabal starts.
+
+Next, check the complete definition compatibility decision, including
+unknown windows and repeated thresholds, against the live pack before
+connecting a runtime consumer. Use an independently labeled measurement
+task to estimate the effect outside the synthetic challenge.

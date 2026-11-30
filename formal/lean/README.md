@@ -1,4 +1,4 @@
-# Semadmit Core obligation model
+# Semadmit Lean models
 
 This research package models the state-resolution rule of `semantic-oracle/0.1`.
 An operation declares its obligatory checks. Its pack reports one outcome per
@@ -41,6 +41,23 @@ missing. Two disposable edits were also tried locally. The build rejected a
 classifier that allowed missing to mask failure and a reducer that accepted
 reports without checking coverage.
 
+## Isoprax text comparison
+
+`Semadmit.IsopraxText` models the text projection of the
+`normalized-key/0.1` contract. It trims U+0009 through U+000D and U+0020
+from the ends, then lowers ASCII A–Z. Its input is a list of Unicode scalar
+values from a validated string.
+
+Lean proves that normalization preserves the sequence of non-ASCII values
+and that two events with different non-ASCII sequences cannot compare
+equal. The fixture check exercises event equivalence separately from
+calibration, window and threshold comparison, and result binding. The
+Haskell comparison invokes the same small text module used by the
+[production pack](../../src/Pack/Isoprax/Types.hs).
+
+In a disposable copy of the Lean module, mapping U+00C4 to U+00E4 in
+the lowercase function caused the preservation proof to fail.
+
 ## Reproduce
 
 Use Elan with the package's Lean 4.19.0 toolchain or put that exact release's
@@ -64,6 +81,7 @@ From the repository root with CPython 3.13:
 
 ```sh
 PYTHONPATH=clients/python python3 -m assurance.check_lean_projection
+PYTHONPATH=clients/python python3 -m assurance.check_isoprax_normalization --haskell
 cabal test --offline identity-vectors vertical-slice
 ```
 
@@ -85,8 +103,8 @@ escapes. Lake treats warnings as errors for the model library and the check
 commands do the same for the examples.
 
 The conformance observation also depends on the projection script and fixture
-interpretation. The model receives exact strings and typed outcomes. It has
-no JSON, Unicode normalization, hash, or signature semantics. A proof for a
+interpretation. The models receive scalar values and typed outcomes. Parsing
+and cryptographic identity are handled outside these models. A proof for a
 future digest-bound certificate will need to specify canonical encoding and
 identity assumptions explicitly. Digest equality alone cannot establish
 content equality. This slice establishes properties of supplied obligation

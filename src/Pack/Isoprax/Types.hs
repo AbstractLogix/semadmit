@@ -45,6 +45,7 @@ import Data.Text (Text)
 import Data.Text qualified as Text
 import Data.Vector qualified as Vector
 import Data.List (sortOn)
+import Pack.Isoprax.TextNormalization (asciiLowerTrim, asciiTrim)
 
 data Decimal = Decimal
   { decimalText :: Text
@@ -146,18 +147,6 @@ data DefinitionSemanticKey = DefinitionSemanticKey
 
 safeInteger :: Integer
 safeInteger = 9007199254740991
-
-asciiTrim :: Text -> Text
-asciiTrim = Text.dropAround isAsciiSpace
-  where
-    isAsciiSpace character = (character >= '\t' && character <= '\r') || character == ' '
-
-asciiLowerTrim :: Text -> Text
-asciiLowerTrim = Text.map lower . asciiTrim
-  where
-    lower character
-      | character >= 'A' && character <= 'Z' = toEnum (fromEnum character + 32)
-      | otherwise = character
 
 parseCanonicalDecimal :: Text -> Either () Decimal
 parseCanonicalDecimal source

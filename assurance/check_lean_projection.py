@@ -27,6 +27,18 @@ def identifier_literal(value: str) -> str:
     return f'"{value}"'
 
 
+def check_lean_examples(examples: list[str]) -> None:
+    subprocess.run(["lake", "build"], cwd=PACKAGE, check=True)
+    with TemporaryDirectory(dir=PACKAGE / ".lake") as directory:
+        source = Path(directory) / "Examples.lean"
+        source.write_text("\n".join(examples) + "\n", encoding="utf-8")
+        subprocess.run(
+            ["lake", "env", "lean", "-DwarningAsError=true", str(source.relative_to(PACKAGE))],
+            cwd=PACKAGE,
+            check=True,
+        )
+
+
 def check_projections(
     declared_ids: Iterable[str], cases: Iterable[tuple[Iterable[tuple[str, str]], str]]
 ) -> int:
@@ -47,15 +59,7 @@ def check_projections(
     count = len(examples) - 3
     if count == 0:
         raise ValueError("no Core decisions to project")
-    subprocess.run(["lake", "build"], cwd=PACKAGE, check=True)
-    with TemporaryDirectory(dir=PACKAGE / ".lake") as directory:
-        source = Path(directory) / "Projection.lean"
-        source.write_text("\n".join(examples) + "\n", encoding="utf-8")
-        subprocess.run(
-            ["lake", "env", "lean", "-DwarningAsError=true", str(source.relative_to(PACKAGE))],
-            cwd=PACKAGE,
-            check=True,
-        )
+    check_lean_examples(examples)
     return count
 
 
