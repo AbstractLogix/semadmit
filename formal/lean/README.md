@@ -33,6 +33,13 @@ the rest of Core.
 | `indeterminate_iff` | A valid report is indeterminate exactly when a required outcome is missing and no obligation fails. |
 | `invalid_of_bad_report_count` | An omitted or duplicated result for any declared ID is an error. |
 | `failure_takes_precedence` | A failed check in a valid report yields inadmissible regardless of the other outcomes. |
+| `successful_decision_preserves_binding` | Every successful bound decision returns the exact typed request context it evaluated. |
+| `successful_decision_preserves_policy` | A successful decision retains the request's policy artifact identity. |
+| `successful_decision_preserves_operation` | A successful decision retains the request's selected operation. |
+| `successful_decision_preserves_subjects` | A successful decision retains all role-bound subject artifact identities. |
+| `successful_decision_preserves_evidence` | A successful decision retains all supplied evidence artifact identities. |
+| `rejects_invalid_binding` | Empty identity fields, invalid artifact references, or duplicate subject/evidence keys cannot produce a bound decision. |
+| `deterministic` | Re-evaluating the same typed request and obligation report produces the same result. |
 
 The classifier recurses over outcomes. Its proofs characterize each result
 through membership or universal quantification over the original list.
@@ -72,6 +79,21 @@ comparator and the adopted fixture expectations. The bridge uses exact
 integer units for decimals. The [feature quickstart](../../specs/003-pooling-definition-compatibility/quickstart.md)
 documents the scope and commands.
 
+## Request-bound admission projection
+
+`Semadmit.BoundAdmission` wraps the state reducer with the identity-bearing
+context that a successful decision must retain: protocol, pack, operation,
+request digest, policy artifact, role-bound subjects, and evidence artifacts.
+The model rejects empty identity fields, invalid artifact references, and
+duplicate subject roles or evidence IDs. It proves preservation of that typed
+context on success and deterministic evaluation of repeated typed inputs.
+
+This is a projection over requests that have already passed the production
+parser and schema validation. The model does not prove that digest strings are
+valid SHA-256 values, that they were recomputed from canonical bytes, or that
+evidence is authentic or scientifically true. Those are protocol and trust
+boundary properties, not consequences of the state-resolution proof.
+
 ## Reproduce
 
 Use Elan with the package's Lean 4.19.0 toolchain or put that exact release's
@@ -101,11 +123,14 @@ cabal test --offline identity-vectors vertical-slice
 ```
 
 The Python command compares the real Python evaluator to all 57 existing
-fixture-pack vectors. For the 53 decision cases it presents the expected
-obligation report to Lean and checks the projected state. The four wire
-errors have no Lean projection. The existing Haskell suite uses the same
-immutable corpus. Its command requires the pinned GHC and Cabal environment.
-Agreement on these cases is implementation evidence within this scope.
+fixture-pack vectors. For the 53 decision cases it presents both the expected
+obligation report and the request's protocol, pack, operation, request digest,
+policy digest, subject bindings, and evidence bindings to Lean. Lean checks the
+state projection and exact preservation of that request context. The four wire
+errors have no Lean projection. The Haskell suite is specified to use the same
+immutable corpus, but the current Windows environment cannot start the pinned
+Cabal/GHC toolchain, so no Haskell result is claimed for this run. Agreement on
+these cases is implementation evidence within this scope.
 
 ## Trusted computing base
 
