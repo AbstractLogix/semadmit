@@ -45,59 +45,20 @@ import Data.Text (Text)
 import Data.Text qualified as Text
 import Data.Vector qualified as Vector
 import Data.List (sortOn)
-
-data Decimal = Decimal
-  { decimalText :: Text
-  , decimalValue :: Rational
-  }
-  deriving (Show)
-
-instance Eq Decimal where
-  left == right = decimalValue left == decimalValue right
-
-instance Ord Decimal where
-  compare left right = compare (decimalValue left) (decimalValue right)
-
-data ThresholdValue
-  = UnknownThresholdValue
-  | TextThresholdValue Text
-  | DecimalThresholdValue Decimal
-  deriving (Eq, Show)
-
-data ObservationProcess = ObservationProcess
-  { observationProcessKind :: Text
-  , observationProcessParameters :: Map Text Text
-  , observationProcessRaw :: Text
-  }
-  deriving (Eq, Show)
-
-data DefinitionWindow = DefinitionWindow
-  { definitionWindowDuration :: Maybe Decimal
-  , definitionWindowUnit :: Text
-  , definitionWindowAnchor :: Text
-  , definitionWindowRaw :: Text
-  }
-  deriving (Eq, Show)
-
-data Threshold = Threshold
-  { thresholdMetric :: Text
-  , thresholdOperator :: Text
-  , thresholdValue :: ThresholdValue
-  , thresholdSustain :: Maybe Decimal
-  , thresholdSustainUnit :: Text
-  , thresholdRaw :: Text
-  }
-  deriving (Eq, Show)
-
-data OutcomeDefinition = OutcomeDefinition
-  { definitionId :: Text
-  , definitionEvent :: Text
-  , definitionObservationProcess :: ObservationProcess
-  , definitionWindow :: DefinitionWindow
-  , definitionThresholds :: [Threshold]
-  , definitionDescription :: Maybe Text
-  }
-  deriving (Eq, Show)
+import Pack.Isoprax.DefinitionCompatibility
+  ( Decimal (..)
+  , DefinitionSemanticKey (..)
+  , DefinitionWindow (..)
+  , ObservationProcess (..)
+  , OutcomeDefinition (..)
+  , SemanticThresholdValue (..)
+  , Threshold (..)
+  , ThresholdSemanticKey (..)
+  , ThresholdValue (..)
+  , definitionSemanticKey
+  , thresholdSemanticKey
+  )
+import Pack.Isoprax.TextNormalization (asciiLowerTrim, asciiTrim)
 
 data PredictionSample = PredictionSample
   { predictionScores :: [Decimal]
@@ -117,47 +78,8 @@ data IsopraxSubjects = IsopraxSubjects
   }
   deriving (Eq, Show)
 
-data SemanticThresholdValue
-  = SemanticUnknown
-  | SemanticText Text
-  | SemanticDecimal Rational
-  deriving (Eq, Ord, Show)
-
-data ThresholdSemanticKey = ThresholdSemanticKey
-  { semanticThresholdMetric :: Text
-  , semanticThresholdOperator :: Text
-  , semanticThresholdValue :: SemanticThresholdValue
-  , semanticThresholdSustain :: Maybe Rational
-  , semanticThresholdSustainUnit :: Text
-  }
-  deriving (Eq, Ord, Show)
-
-data DefinitionSemanticKey = DefinitionSemanticKey
-  { semanticEvent :: Text
-  , semanticProcessKind :: Text
-  , semanticProcessParameters :: [(Text, Text)]
-  , semanticProcessRaw :: Text
-  , semanticWindowDuration :: Maybe Rational
-  , semanticWindowUnit :: Text
-  , semanticWindowAnchor :: Text
-  , semanticThresholds :: [ThresholdSemanticKey]
-  }
-  deriving (Eq, Ord, Show)
-
 safeInteger :: Integer
 safeInteger = 9007199254740991
-
-asciiTrim :: Text -> Text
-asciiTrim = Text.dropAround isAsciiSpace
-  where
-    isAsciiSpace character = (character >= '\t' && character <= '\r') || character == ' '
-
-asciiLowerTrim :: Text -> Text
-asciiLowerTrim = Text.map lower . asciiTrim
-  where
-    lower character
-      | character >= 'A' && character <= 'Z' = toEnum (fromEnum character + 32)
-      | otherwise = character
 
 parseCanonicalDecimal :: Text -> Either () Decimal
 parseCanonicalDecimal source
@@ -403,19 +325,6 @@ sortThresholds path thresholds = do
       Left _ -> invalidValue path
       Right bytes -> Right (threshold, (thresholdSemanticKey threshold, bytes))
 
-thresholdSemanticKey :: Threshold -> ThresholdSemanticKey
-thresholdSemanticKey threshold =
-  ThresholdSemanticKey
-    { semanticThresholdMetric = asciiLowerTrim (thresholdMetric threshold)
-    , semanticThresholdOperator = asciiTrim (thresholdOperator threshold)
-    , semanticThresholdValue = case thresholdValue threshold of
-        UnknownThresholdValue -> SemanticUnknown
-        TextThresholdValue value -> SemanticText value
-        DecimalThresholdValue decimal -> SemanticDecimal (decimalValue decimal)
-    , semanticThresholdSustain = decimalValue <$> thresholdSustain threshold
-    , semanticThresholdSustainUnit = asciiLowerTrim (thresholdSustainUnit threshold)
-    }
-
 normalizedThreshold :: Threshold -> Value
 normalizedThreshold threshold =
   object
@@ -529,22 +438,6 @@ decodeIsopraxSubjects value = case parseSubjects value of
   Right subjects
     | normalizedIsopraxSubjects subjects == value -> Right subjects
     | otherwise -> Left ()
-
-definitionSemanticKey :: OutcomeDefinition -> DefinitionSemanticKey
-definitionSemanticKey definition =
-  DefinitionSemanticKey
-    { semanticEvent = asciiLowerTrim (definitionEvent definition)
-    , semanticProcessKind = asciiLowerTrim (observationProcessKind process)
-    , semanticProcessParameters = Map.toAscList (observationProcessParameters process)
-    , semanticProcessRaw = asciiLowerTrim (observationProcessRaw process)
-    , semanticWindowDuration = decimalValue <$> definitionWindowDuration window
-    , semanticWindowUnit = asciiLowerTrim (definitionWindowUnit window)
-    , semanticWindowAnchor = asciiLowerTrim (definitionWindowAnchor window)
-    , semanticThresholds = sortOn id (map thresholdSemanticKey (definitionThresholds definition))
-    }
-  where
-    process = definitionObservationProcess definition
-    window = definitionWindow definition
 
 componentPayloads :: PackIdentity -> IsopraxSubjects -> Either IdentityError [ComponentPayload]
 componentPayloads identities subjects =

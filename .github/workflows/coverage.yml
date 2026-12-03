@@ -29,7 +29,7 @@ jobs:
         uses: haskell-actions/setup@0cab6f57ca63e907d25895e0242c529282f1cdc8 # v2.4.7
         with:
           ghc-version: "9.14.1"
-          cabal-version: "3.18.1.0"
+          cabal-version: "3.18.2.0"
 
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0

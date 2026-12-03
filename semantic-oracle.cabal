@@ -10,7 +10,7 @@ tested-with:        GHC ==9.14.1
 library
   hs-source-dirs:   src
   exposed-modules:  Core.Protocol, Core.Identity, Core.Decision, Core.Pack, Core.Evaluator, Core.CLI, Pack.Isoprax.Types, Pack.Isoprax.Calibration, Pack.Isoprax.PoolPredictions
-  other-modules:    Core.Identity.Internal, Core.Version
+  other-modules:    Core.Identity.Internal, Core.Version, Pack.Isoprax.DefinitionCompatibility, Pack.Isoprax.TextNormalization
   default-language: GHC2024
   ghc-options:      -Wall -Wcompat
   build-depends:

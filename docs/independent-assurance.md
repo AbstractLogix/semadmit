@@ -1,5 +1,9 @@
 # Independent Core Assurance
 
+The [Lean obligation model](../formal/lean/README.md) checks the Core
+state-resolution rule. The [research status](research/RESEARCH_STATUS.md)
+records its local evidence and limits.
+
 This record adds an independent reference for a bounded part of
 `semantic-oracle/0.1`. It does not change the wire protocol, the
 `semadmit/claim/0.1` contract, or `selector-provenance/0.1`.

@@ -1,0 +1,47 @@
+name: Lean research model
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13.14"
+      - uses: haskell-actions/setup@0cab6f57ca63e907d25895e0242c529282f1cdc8 # v2.4.7
+        with:
+          ghc-version: "9.14.1"
+          cabal-version: "3.18.2.0"
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          lake-package-directory: formal/lean
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Compare Core fixture decisions
+        env:
+          PYTHONPATH: clients/python
+        run: python3 -m assurance.check_lean_projection
+      - name: Compare Isoprax text normalization
+        env:
+          PYTHONPATH: clients/python
+        run: python3 -m assurance.check_isoprax_normalization --haskell
+      - name: Compare Isoprax definition compatibility
+        env:
+          PYTHONPATH: clients/python
+        run: python3 -m assurance.check_isoprax_definitions
+      - name: Check examples and axiom dependencies
+        working-directory: formal/lean
+        run: lake env lean -DwarningAsError=true Checks.lean
