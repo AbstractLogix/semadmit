@@ -18,7 +18,7 @@ HASKELL_MIN_EXPRESSION_PERCENT = 89
 HASKELL_MIN_BOOLEAN_PERCENT = 34
 EXPECTED_PYTHON_VERSION = "3.13.14"
 EXPECTED_GHC_VERSION = "9.14.1"
-EXPECTED_CABAL_VERSION = "3.18.1.0"
+EXPECTED_CABAL_VERSION = "3.18.2.0"
 HASKELL_SUITES = ("core-registry", "identity-vectors", "isoprax-calibration", "isoprax-pool", "isoprax-types", "protocol-contract", "vertical-slice")
 TRACE_ROW = re.compile(
     r"^\s*(?P<lines>\d+)\s+(?P<percent>\d+)%\s+"
