@@ -20,6 +20,11 @@ import System.Directory (removeFile)
 import System.Exit (ExitCode (..))
 import System.IO (Handle, SeekMode (AbsoluteSeek), hClose, hFileSize, hFlush, hSeek, openBinaryTempFile)
 import Pack.Isoprax.PoolPredictions (isopraxPack)
+import Pack.Isoprax.Admission
+  ( AdmissionError (..)
+  , verifyIsopraxAdmission
+  , withAdmittedSnapshot
+  )
 
 main :: IO ()
 main = do
@@ -35,6 +40,53 @@ main = do
     _ -> fail "Isoprax fixture cases are missing"
   forM_ cases (checkCase registry)
   assertThresholdPermutation registry cases
+  assertGuardedAdmission registry cases
+
+assertGuardedAdmission :: PackRegistry -> [Value] -> IO ()
+assertGuardedAdmission registry cases = do
+  fixture <- case
+      [ value
+      | value <- cases
+      , field "id" value == Just (String "admissible-threshold-multiset-permutation")
+      ] of
+    [value] -> pure value
+    _ -> fail "the admissible Isoprax snapshot fixture is missing or duplicated"
+  request <- requiredField "request" fixture
+  source <- case canonicalBytes request of
+    Left problem -> fail ("could not encode admission fixture: " <> show problem)
+    Right bytes -> pure (LazyByteString.toStrict bytes)
+  candidate <- evaluateRequest registry source
+  admission <- verifyIsopraxAdmission registry source candidate
+  token <- case admission of
+    Left problem -> fail ("admissible Isoprax decision did not produce a token: " <> show problem)
+    Right value -> pure value
+  used <- withAdmittedSnapshot token source $ \snapshot decision ->
+    pure (snapshot == request && isAdmissibleDecision decision)
+  unless (used == Right True) $
+    fail "guarded use did not receive the verified immutable request and decision"
+  altered <- updateObjectPath ["subjects", "left", "sample", "scores"] reverseArray request
+  alteredSource <- case canonicalBytes altered of
+    Left problem -> fail ("could not encode altered admission fixture: " <> show problem)
+    Right bytes -> pure (LazyByteString.toStrict bytes)
+  rejected <- withAdmittedSnapshot token alteredSource $ \_ _ -> pure ()
+  unless (rejected == Left SnapshotChanged) $
+    fail "guarded use accepted a request changed after admission"
+  forM_
+    [ ["decision_digest"]
+    , ["payload", "request_digest"]
+    , ["payload", "policy_digest"]
+    ]
+    $ \path -> do
+      tampered <- updateObjectPath path (const (pure (String "sha256:0000000000000000000000000000000000000000000000000000000000000000"))) candidate
+      invalid <- verifyIsopraxAdmission registry source tampered
+      case invalid of
+        Left NotAdmissible -> pure ()
+        _ -> fail ("admission accepted a substituted identity digest at " <> show path)
+
+isAdmissibleDecision :: Value -> Bool
+isAdmissibleDecision value =
+  field "kind" value == Just (String "decision")
+    && (field "payload" value >>= field "state") == Just (String "admissible")
 
 assertThresholdPermutation :: PackRegistry -> [Value] -> IO ()
 assertThresholdPermutation registry cases = do

@@ -411,13 +411,36 @@ def _normalize_diagnostics(operation: OperationDescriptor, diagnostics: object) 
             raise InvalidPackOutput("pack emitted an invalid diagnostic")
         if item.obligation_id not in obligations:
             raise InvalidPackOutput("diagnostic references an undeclared obligation")
-        if item.pointer not in allowed.get(item.code, ()) or not _valid_pointer(item.pointer):
+        if not _valid_pointer(item.pointer) or not any(
+            _matches_diagnostic_pointer_template(template, item.pointer)
+            for template in allowed.get(item.code, ())
+        ):
             raise InvalidPackOutput("pack emitted an undeclared diagnostic")
         normalized.add((item.obligation_id, item.pointer, item.code))
     return [
         {"obligation_id": obligation, "pointer": pointer, "code": code}
         for obligation, pointer, code in sorted(normalized)
     ]
+
+
+def _matches_diagnostic_pointer_template(template: str, pointer: str) -> bool:
+    """Match the closed placeholder forms defined by the v0.1 pack contract."""
+    template_parts = template.split("/")
+    pointer_parts = pointer.split("/")
+    if len(template_parts) != len(pointer_parts):
+        return False
+    for expected, actual in zip(template_parts, pointer_parts, strict=True):
+        if expected == "{left,right}":
+            if actual not in {"left", "right"}:
+                return False
+        elif expected == "{canonical-index}":
+            if actual != "0" and (
+                not actual.isascii() or not actual.isdigit() or actual.startswith("0")
+            ):
+                return False
+        elif expected != actual:
+            return False
+    return True
 
 
 def _valid_pointer(pointer: str) -> bool:

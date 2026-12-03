@@ -4,7 +4,7 @@
 
 **Prerequisites**: spec.md, plan.md, research.md, data-model.md, contracts/, quickstart.md
 
-**Status**: M0 written contract and fixtures were approved after independent review on 2026-09-30. T012–T019, T021–T025, and T046 are complete. The Haskell/Python Core evaluators, Python verification/JSONL APIs, generic bindings, shared positive/negative vectors, Isoprax subject types, identities, calibration, pooling evaluator, and first-party Haskell executable are implemented. Feature 002 adds structured claim verification. Guarded consumption, independent Python Isoprax parity, Measurement packs, the downstream extension, and broader generated and mutation conformance remain open.
+**Status**: M0 written contract and fixtures were approved after independent review on 2026-09-30. T012-T019, T021-T025, and T046 are complete. The Haskell/Python Core evaluators, Python verification/JSONL APIs, generic bindings, shared positive/negative vectors, Isoprax subject types, identities, calibration, pooling evaluator, first-party Haskell executable, independent Python Isoprax evaluator, and baseline adapter are implemented. Feature 002 adds structured claim verification. Guarded consumption is implemented but awaits Haskell execution; Measurement packs, the downstream extension, and broader generated and mutation conformance remain open.
 
 ## Format
 
@@ -75,8 +75,8 @@ Tasks use a checkbox, sequential ID, optional parallel marker, optional user-sto
 - [x] T024 [P] [US2] Implement the approved numeric conversion and exact calibration policy in src/Pack/Isoprax/Calibration.hs
 - [x] T025 [US2] Implement direct definition compatibility, calibration obligations, and stable diagnostics in src/Pack/Isoprax/PoolPredictions.hs
 - [ ] T026 [US2] Implement snapshot-bound verification and guarded consumption in src/Pack/Isoprax/Admission.hs
-- [ ] T027 [US2] Implement the independent Python Isoprax pack evaluator in clients/python/semadmit/packs/isoprax.py
-- [ ] T028 [US2] Add the Isoprax baseline adapter and compare every mapped field in clients/python/isoprax_adapter.py
+- [x] T027 [US2] Implement the independent Python Isoprax pack evaluator in clients/python/semadmit/packs/isoprax.py; all normative decision and error projections in conformance/fixtures/isoprax-cases.json pass the Python evaluator.
+- [x] T028 [US2] Add the Isoprax baseline adapter and compare every mapped field in clients/python/isoprax_adapter.py; its complete request matches the normative fixture field-for-field and reproduces the fixture decision digest.
 - [ ] T029 [US2] Add digest substitution, threshold equality, empty/absent sample, and post-verification mutation cases through both evaluators in test/integration/isoprax/
 
 ---

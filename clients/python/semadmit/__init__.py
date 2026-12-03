@@ -19,6 +19,7 @@ from .pack import (
 from .evaluator import Admission, Evaluator, JsonlRunner
 from .claim_verification import ClaimEngine, FiniteInvariantPack, claim_jsonl_runner
 from .selector_provenance import SelectorProvenancePack
+from .packs.isoprax import IsopraxPack, isoprax_pack
 
 __version__ = "0.1.0.dev0"
 
@@ -43,6 +44,8 @@ __all__ = [
     "RegisteredPack",
     "SelectorProvenancePack",
     "JsonlRunner",
+    "IsopraxPack",
     "claim_jsonl_runner",
+    "isoprax_pack",
     "__version__",
 ]
