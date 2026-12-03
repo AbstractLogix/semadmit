@@ -131,6 +131,34 @@ independence cases are `indeterminate`.
 result only says whether evidence may participate in the named operation under
 the declared policy. It does not tell Bouleusis what to believe.
 
+## Formal Epistemic Architecture Slice (2026-11-30)
+
+The current architecture work adds an explicitly bounded Lean model in the
+`semadmit-lean-core` checkout. `BoundAdmission.lean` models exact typed
+request, policy, operation, subject, evidence, and obligation bindings and
+proves the state projection deterministic and failure-closed for its modeled
+inputs. The Lean build and axiom audit are machine-checked results about that
+formal model. They do not prove that the production Haskell or Python code
+refines the model, and the model assumes rather than recomputes digest
+authenticity.
+
+The Lean projection checker compares the formal state and binding projection
+against Python decisions for the selected Core vectors. This is differential
+test evidence, not a refinement proof. The Python Isoprax suite compares its
+complete decisions and errors against committed normative fixtures; the
+adapter suite additionally checks the complete baseline request and expected
+request/decision digests. These are implementation conformance tests, not
+proofs of Isoprax source equivalence. The current checks were run with CPython
+3.14 although the package baseline is Python 3.13.
+
+Haskell Core and Isoprax suites contain the shared decision, parser, identity,
+and snapshot-mutation cases. The current Windows environment could not start
+Cabal, so no result is claimed for the in-progress guarded-admission edits.
+The recorded earlier Haskell CI evidence applies to its recorded commit only;
+it cannot validate code added after that commit. Cross-language refinement
+remains open until the current Haskell implementation is built and its exact
+outputs are compared with the same Python and Lean projections.
+
 ## Cross-Language Conformance Review
 
 The nine original reviewed Core decision vectors are:

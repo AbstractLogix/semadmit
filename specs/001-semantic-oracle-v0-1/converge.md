@@ -21,3 +21,57 @@ The initial independent review, later implementer audit, and current adversarial
 - M4 a separately packaged Ducky-style Python pack against the actual sideboard-evidence gate, with an adoption stop/go report; no Core edits or copied Core logic.
 - M5 generated/property/differential/mutation/parser and substitution results with no unexplained mismatch.
 - M6 pinned builds, dependency/license inventory, provenance, independent review, discrepancy log, and release-readiness report.
+
+## Guarded Admission Progress - 2026-11-30
+
+Implementation has started for T026 in `src/Pack/Isoprax/Admission.hs`. The
+module reevaluates an Isoprax `pool_predictions` request before issuing an
+opaque admission value, retains the parsed request and decision, and exposes
+the retained values to a consumer only when the supplied current request has
+the same canonical bytes. `test/integration/isoprax/PoolMain.hs` now includes
+positive use, changed-snapshot rejection, and candidate-decision substitution
+cases.
+
+T026 remains open. The required Haskell test could not be run in this Windows
+environment: the Cabal process fails to start with “Illegal System DLL
+Relocation”. The pinned GHC 9.14.1 compiler was present only as an incomplete
+temporary extraction without its settings or package database. Compile and run
+`cabal test --offline isoprax-pool` in the pinned environment before marking
+this task complete. The new API is a local immutable-value boundary; it does
+not provide an atomic transaction with an external mutable data store.
+
+## Independent Python Isoprax Evaluator - 2026-11-30
+
+The independent Python `isoprax/0.1` pack is implemented in
+`clients/python/semadmit/packs/isoprax.py`. It validates and normalizes the
+closed policy and subject schemas, computes exact rational calibration and
+definition compatibility, preserves component identities, and uses the
+existing Core evaluator for canonical request and decision bindings. Its
+fixture check compares all normative Isoprax decisions and input errors with
+the independent expected projections. The Python check passes under CPython
+3.14; the package's pinned Python baseline remains 3.13. T027 is closed.
+
+The shared Python diagnostic validator expands the frozen v0.1 pointer
+templates for left/right roles and canonical array indices. This is required
+for the documented Isoprax unknown-value diagnostics and keeps the descriptor
+declaration as the boundary for emitted pointers.
+
+## Isoprax Baseline Adapter - 2026-12-01
+
+`clients/python/isoprax_adapter.py` now maps Isoprax outcome definitions,
+prediction samples, and calibration policies into a complete Semadmit v0.1
+`pool_predictions` request. The adapter preserves every declared definition
+field, maps typed text and decimal thresholds, converts finite binary64 inputs
+to shortest round-trip plain decimal strings, and computes the Semadmit policy
+digest. Tests compare the complete request against the normative fixture,
+verify the resulting request and decision digests, check every nonempty
+definition field including both threshold types, and reject invalid score
+inputs. All 65 Python tests and Ruff checks pass under CPython 3.14. T028 is
+closed; the Python 3.13 baseline and Haskell runtime gates remain outstanding.
+
+The Isoprax integration runner already evaluates all fixture cases, including
+ECE equality, empty and absent samples, and threshold multiset permutations.
+Guarded admission checks now also reject substitutions in the decision,
+request, and policy digests, and reject use after the request snapshot changes.
+These Haskell integration checks are written but remain unverified until the
+pinned Cabal/GHC environment can execute them, so T029 stays open.
