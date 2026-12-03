@@ -23,7 +23,7 @@ jobs:
       - uses: haskell-actions/setup@0cab6f57ca63e907d25895e0242c529282f1cdc8 # v2.4.7
         with:
           ghc-version: "9.14.1"
-          cabal-version: "3.18.1.0"
+          cabal-version: "3.18.2.0"
       - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
           lake-package-directory: formal/lean
