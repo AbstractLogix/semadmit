@@ -8,13 +8,43 @@ from pathlib import Path
 
 from semadmit.evaluator import Evaluator
 from semadmit.pack import PackRegistry
-from semadmit.packs.isoprax import IsopraxPack
+from semadmit.packs.isoprax import IsopraxPack, _thresholds_can_agree
 
 REPOSITORY = Path(__file__).resolve().parents[3]
 FIXTURES = REPOSITORY / "conformance" / "fixtures" / "isoprax-cases.json"
 
 
 class IsopraxPackChecks(unittest.TestCase):
+    def test_threshold_wildcards_match_multisets_without_exponential_search(self) -> None:
+        wildcard = {
+            "metric": "score",
+            "operator": ">=",
+            "value": None,
+            "sustain": None,
+            "sustain_unit": "",
+        }
+        concrete = [
+            {
+                **wildcard,
+                "value": {"type": "text", "value": f"value-{index}"},
+            }
+            for index in range(1_100)
+        ]
+
+        self.assertTrue(_thresholds_can_agree([wildcard.copy() for _ in concrete], concrete))
+        self.assertFalse(
+            _thresholds_can_agree(
+                [
+                    {**wildcard, "value": {"type": "text", "value": "a"}},
+                    {**wildcard, "value": {"type": "text", "value": "a"}},
+                ],
+                [
+                    {**wildcard, "value": {"type": "text", "value": "a"}},
+                    {**wildcard, "value": {"type": "text", "value": "b"}},
+                ],
+            )
+        )
+
     def test_all_normative_isoprax_decision_fixtures(self) -> None:
         corpus = json.loads(FIXTURES.read_text(encoding="utf-8"))
         self.assertEqual(corpus["format"], "semadmit-isoprax-decision-cases/0.1")

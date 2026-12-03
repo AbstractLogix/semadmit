@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping
 from fractions import Fraction
-from functools import lru_cache
 from semadmit.pack import (
     ArtifactSpec,
     ComponentPayload,
@@ -317,45 +316,67 @@ def _definition_key(definition: Mapping[str, object]) -> tuple[object, ...]:
     )
 
 
-def _rows_compatible(left: Mapping[str, object], right: Mapping[str, object]) -> bool:
-    left_value, right_value = left["value"], right["value"]
-    values_match = (
-        left_value is None
-        or right_value is None
-        or (
-            left_value["type"] == right_value["type"]
-            and (
-                left_value["value"] == right_value["value"]
-                if left_value["type"] == "text"
-                else Fraction(left_value["value"]) == Fraction(right_value["value"])
-            )
-        )
-    )
+def _threshold_base_key(row: Mapping[str, object]) -> tuple[object, ...]:
     return (
-        _ascii_lower_trim(left["metric"]) == _ascii_lower_trim(right["metric"])
-        and _ascii_trim(left["operator"]) == _ascii_trim(right["operator"])
-        and values_match
-        and left["sustain"] == right["sustain"]
-        and _ascii_lower_trim(left["sustain_unit"]) == _ascii_lower_trim(right["sustain_unit"])
+        _ascii_lower_trim(row["metric"]),
+        _ascii_trim(row["operator"]),
+        row["sustain"],
+        _ascii_lower_trim(row["sustain_unit"]),
     )
+
+
+def _threshold_value_key(row: Mapping[str, object]) -> tuple[str, object] | None:
+    value = row["value"]
+    if value is None:
+        return None
+    if value["type"] == "text":
+        return ("text", value["value"])
+    return ("decimal", Fraction(value["value"]))
 
 
 def _thresholds_can_agree(left: list[dict[str, object]], right: list[dict[str, object]]) -> bool:
     if len(left) != len(right):
         return False
 
-    @lru_cache(maxsize=None)
-    def match(index: int, used: int) -> bool:
-        if index == len(left):
-            return True
-        return any(
-            not used & (1 << candidate)
-            and _rows_compatible(left[index], right[candidate])
-            and match(index + 1, used | (1 << candidate))
-            for candidate in range(len(right))
-        )
+    def count_rows(
+        rows: list[dict[str, object]],
+    ) -> tuple[
+        dict[tuple[object, ...], Counter[tuple[str, object]]],
+        dict[tuple[object, ...], int],
+        dict[tuple[object, ...], int],
+    ]:
+        concrete: dict[tuple[object, ...], Counter[tuple[str, object]]] = defaultdict(Counter)
+        wildcards: dict[tuple[object, ...], int] = defaultdict(int)
+        totals: dict[tuple[object, ...], int] = defaultdict(int)
+        for row in rows:
+            base = _threshold_base_key(row)
+            value = _threshold_value_key(row)
+            totals[base] += 1
+            if value is None:
+                wildcards[base] += 1
+            else:
+                concrete[base][value] += 1
+        return concrete, wildcards, totals
 
-    return match(0, 0)
+    left_concrete, left_wildcards, left_totals = count_rows(left)
+    right_concrete, right_wildcards, right_totals = count_rows(right)
+    for base in left_totals.keys() | right_totals.keys():
+        if left_totals[base] != right_totals[base]:
+            return False
+
+        left_excess = 0
+        right_excess = 0
+        for value in left_concrete[base].keys() | right_concrete[base].keys():
+            left_count = left_concrete[base][value]
+            right_count = right_concrete[base][value]
+            left_excess += max(left_count - right_count, 0)
+            right_excess += max(right_count - left_count, 0)
+
+        # Opposite-side wildcards absorb unmatched concrete values. The remaining
+        # wildcards match each other; equal row totals guarantee those counts agree.
+        if left_excess > right_wildcards[base] or right_excess > left_wildcards[base]:
+            return False
+    return True
 
 
 def _definition_comparison(
